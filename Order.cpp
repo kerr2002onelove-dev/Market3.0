@@ -47,7 +47,6 @@ std::size_t Order::IndexOfItem(int productId) const {
     return items_.size();
 }
 
-// ---------------- Позиции ----------------
 void Order::AddItem(const Product& product, int quantity) {
     RequirePending();
     if (quantity <= 0) {
@@ -58,7 +57,6 @@ void Order::AddItem(const Product& product, int quantity) {
     if (index != items_.size()) {
         alreadyOrdered = items_[index].Quantity();
     }
-    // Проверка ДО изменения: при ошибке заказ остаётся прежним
     if (alreadyOrdered + quantity > product.Available()) {
         throw std::invalid_argument("Not enough available items for product " + std::to_string(product.Id())
                                     + " (available " + std::to_string(product.Available()) + ")");
@@ -83,7 +81,7 @@ bool Order::RemoveItem(int productId) {
 }
 
 std::vector<OrderItem> Order::Items() const {
-    return items_;   // копия
+    return items_;
 }
 
 std::size_t Order::ItemCount() const {
@@ -106,12 +104,10 @@ std::int64_t Order::TotalWeightGrams() const {
     return total;
 }
 
-// ---------------- Доставка и акции ----------------
 void Order::SetDelivery(const Delivery& delivery) {
     RequirePending();
     DeliveryRequest request;
     request.weightGrams = TotalWeightGrams();
-    // Сначала спрашиваем стоимость (может бросить исключение), и только потом меняем заказ
     Price cost = delivery.Cost(request);
     hasDelivery_ = true;
     deliveryName_ = delivery.Name();
@@ -154,7 +150,6 @@ PriceCalculation Order::Calculate() const {
     if (hasDelivery_) {
         calculation.deliveryCost = deliveryCost_;
     }
-    // Акции применяются по очереди, в порядке добавления
     for (std::size_t i = 0; i < promotions_.size(); ++i) {
         promotions_[i]->Apply(calculation);
     }
@@ -169,10 +164,9 @@ Price Order::PaidAmount() const {
     return paidAmount_;
 }
 
-// ---------------- Статусы ----------------
 bool Order::SetStatus(OrderStatus newStatus) {
     if (newStatus == status_) {
-        return false;   // повторная установка того же статуса: ничего не меняем, события нет
+        return false;
     }
     if (!IsTransitionAllowed(status_, newStatus)) {
         throw std::runtime_error("Order #" + std::to_string(id_) + ": transition "
@@ -188,10 +182,9 @@ bool Order::SetStatus(OrderStatus newStatus) {
         }
         amount = Calculate().ToPay();
     }
-    // Все проверки пройдены, дальше только присваивания
     OrderStatus oldStatus = status_;
     if (newStatus == OrderStatus::Paid) {
-        paidAmount_ = amount;   // сумма фиксируется в момент оплаты
+        paidAmount_ = amount;
         paidOnce_ = true;
     }
     status_ = newStatus;
@@ -215,11 +208,10 @@ bool Order::Cancel() {
     return SetStatus(OrderStatus::Cancelled);
 }
 
-// ---------------- Наблюдатель ----------------
 bool Order::Subscribe(OrderObserver& observer) {
     for (std::size_t i = 0; i < observers_.size(); ++i) {
         if (observers_[i] == &observer) {
-            return false;   // без дублей
+            return false;
         }
     }
     observers_.push_back(&observer);
@@ -244,14 +236,12 @@ void Order::Notify(OrderStatus oldStatus, OrderStatus newStatus) {
     event.newStatus = newStatus;
     event.total = paidOnce_ ? paidAmount_ : Calculate().ToPay();
 
-    // Идём по копии списка: подписчик может отписаться прямо во время уведомления
     std::vector<OrderObserver*> copy = observers_;
     for (std::size_t i = 0; i < copy.size(); ++i) {
         copy[i]->OnOrderStatusChanged(event);
     }
 }
 
-// ---------------- Строковое представление ----------------
 std::string Order::ToString() const {
     std::string text = "Order #" + std::to_string(id_) + " | customer: " + customer_
                        + " | status: " + StatusName(status_) + "\n";

@@ -7,7 +7,7 @@ DeliveryProxy::DeliveryProxy(const Delivery& real, MessageSink& sink)
 
 void DeliveryProxy::SetRealDelivery(const Delivery& real) {
     real_ = &real;
-    cache_.clear();   // тариф другой, старые стоимости недействительны
+    cache_.clear();
 }
 
 std::string DeliveryProxy::Prefix() const {
@@ -44,14 +44,12 @@ bool DeliveryProxy::IsAvailable(const DeliveryRequest& request) const {
 Price DeliveryProxy::Cost(const DeliveryRequest& request) const {
     std::string weightText = "weight " + std::to_string(request.weightGrams) + " g";
 
-    // 1. Доступность проверяем всегда, ДО выдачи стоимости (даже если она есть в кеше)
     if (!real_->IsAvailable(request)) {
         sink_->Write(Prefix() + "REFUSED (" + weightText + ")");
         throw std::runtime_error("Delivery '" + real_->Name() + "' is not available for weight "
                                  + std::to_string(request.weightGrams) + " g");
     }
 
-    // 2. Ищем в кеше по значимому входу (масса)
     for (std::size_t i = 0; i < cache_.size(); ++i) {
         if (cache_[i].weightGrams == request.weightGrams) {
             sink_->Write(Prefix() + "CACHE HIT cost=" + cache_[i].cost.ToString() + " (" + weightText + ")");
@@ -59,7 +57,6 @@ Price DeliveryProxy::Cost(const DeliveryRequest& request) const {
         }
     }
 
-    // 3. В кеше нет: считаем у настоящей доставки и запоминаем
     Price cost = real_->Cost(request);
     CacheEntry entry;
     entry.weightGrams = request.weightGrams;

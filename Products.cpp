@@ -6,8 +6,6 @@ Smartphone::Smartphone(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> Smartphone::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new Smartphone(*this));
 }
 
@@ -21,8 +19,6 @@ Laptop::Laptop(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> Laptop::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new Laptop(*this));
 }
 
@@ -36,8 +32,6 @@ TShirt::TShirt(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> TShirt::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new TShirt(*this));
 }
 
@@ -51,8 +45,6 @@ Jacket::Jacket(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> Jacket::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new Jacket(*this));
 }
 
@@ -66,8 +58,6 @@ Milk::Milk(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> Milk::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new Milk(*this));
 }
 
@@ -81,12 +71,9 @@ Bread::Bread(int id, const std::string& name, const Price& price,
 }
 
 std::unique_ptr<Product> Bread::Clone() const {
-    // Копирующий конструктор создаёт новый объект с теми же значениями.
-    // Price, Quantity и Weight хранят только числа, поэтому общего состояния нет.
     return std::unique_ptr<Product>(new Bread(*this));
 }
 
 std::string Bread::TypeName() const {
     return "Bread";
 }
-

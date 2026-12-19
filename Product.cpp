@@ -57,9 +57,6 @@ void Product::SetPrice(const Price& newPrice) {
 }
 
 void Product::ChangeQuantity(int delta) {
-    // Остаток не может опуститься ниже резерва: иначе активный заказ "потеряет" товар.
-    // Проверяем только при ненулевом резерве, а обычная проверка (остаток не меньше нуля)
-    // остаётся в Quantity::Change.
     long long newValue = static_cast<long long>(quantity_.Value()) + delta;
     if (reserved_ > 0 && newValue < reserved_) {
         throw std::invalid_argument("Quantity cannot become lower than reserved by active orders (reserved "

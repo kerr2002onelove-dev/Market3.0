@@ -3,16 +3,14 @@
 #include "OrderStatus.h"
 #include "Price.h"
 
-// Событие "статус заказа действительно изменился"
 struct OrderEvent {
     int orderId;
     std::string customer;
     OrderStatus oldStatus;
     OrderStatus newStatus;
-    Price total;   // сумма заказа к оплате (после оплаты - зафиксированная оплаченная сумма)
+    Price total;
 };
 
-// Подписчик на изменения заказа (паттерн "Наблюдатель")
 class OrderObserver {
 public:
     virtual ~OrderObserver();

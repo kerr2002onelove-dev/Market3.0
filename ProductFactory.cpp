@@ -33,4 +33,3 @@ std::unique_ptr<Product> BreadFactory::Create(const ProductSpec& spec) const {
     return std::unique_ptr<Product>(
         new Bread(spec.id, spec.name, spec.price, spec.quantity, spec.weight));
 }
-

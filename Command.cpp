@@ -26,7 +26,6 @@ std::string AddProductCommand::Name() const {
     return "add product";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult AddProductCommand::Execute() {
     return CommandResult::Ok(facade_.AddProduct(type_, name_, priceKopecks_, quantity_));
 }
@@ -39,7 +38,6 @@ std::string ChangePriceCommand::Name() const {
     return "change price";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ChangePriceCommand::Execute() {
     return CommandResult::Ok(facade_.ChangePrice(id_, priceKopecks_));
 }
@@ -52,7 +50,6 @@ std::string ChangeQuantityCommand::Name() const {
     return "change quantity";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ChangeQuantityCommand::Execute() {
     return CommandResult::Ok(facade_.ChangeQuantity(id_, delta_));
 }
@@ -66,7 +63,6 @@ std::string TransferProductCommand::Name() const {
     return "transfer product";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult TransferProductCommand::Execute() {
     return CommandResult::Ok(facade_.TransferProduct(id_, from_, to_));
 }
@@ -79,7 +75,6 @@ std::string RemoveProductCommand::Name() const {
     return "remove product";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult RemoveProductCommand::Execute() {
     return CommandResult::Ok(facade_.RemoveProduct(id_));
 }
@@ -93,7 +88,6 @@ std::string CreateOrderCommand::Name() const {
     return "create order";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult CreateOrderCommand::Execute() {
     return CommandResult::Ok(facade_.CreateOrder(customer_, lines_, delivery_));
 }
@@ -106,7 +100,6 @@ std::string ApplyPromoCommand::Name() const {
     return "apply promo";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ApplyPromoCommand::Execute() {
     return CommandResult::Ok(facade_.ApplyPromo(orderId_, promotion_));
 }
@@ -119,7 +112,6 @@ std::string ConfirmPaymentCommand::Name() const {
     return "confirm payment";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ConfirmPaymentCommand::Execute() {
     return CommandResult::Ok(facade_.ConfirmPayment(orderId_));
 }
@@ -132,7 +124,6 @@ std::string ShipOrderCommand::Name() const {
     return "ship order";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ShipOrderCommand::Execute() {
     return CommandResult::Ok(facade_.ShipOrder(orderId_));
 }
@@ -145,7 +136,6 @@ std::string ConfirmDeliveryCommand::Name() const {
     return "confirm delivery";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ConfirmDeliveryCommand::Execute() {
     return CommandResult::Ok(facade_.ConfirmDelivery(orderId_));
 }
@@ -158,7 +148,6 @@ std::string CancelOrderCommand::Name() const {
     return "cancel order";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult CancelOrderCommand::Execute() {
     return CommandResult::Ok(facade_.CancelOrder(orderId_));
 }
@@ -170,7 +159,6 @@ std::string ShowProductsCommand::Name() const {
     return "show products";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ShowProductsCommand::Execute() {
     return CommandResult::Ok(facade_.ShowProducts());
 }
@@ -182,7 +170,6 @@ std::string ShowOrdersCommand::Name() const {
     return "show orders";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ShowOrdersCommand::Execute() {
     return CommandResult::Ok(facade_.ShowOrders());
 }
@@ -195,7 +182,6 @@ std::string ShowOrderCommand::Name() const {
     return "show order";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ShowOrderCommand::Execute() {
     return CommandResult::Ok(facade_.ShowOrder(orderId_));
 }
@@ -207,7 +193,6 @@ std::string ShowStatsCommand::Name() const {
     return "show stats";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult ShowStatsCommand::Execute() {
     return CommandResult::Ok(facade_.ShowStats());
 }
@@ -219,8 +204,6 @@ std::string HelpCommand::Name() const {
     return "help";
 }
 
-// Выполнение: команда только вызывает фасад. Исключения (ошибки) перехватывает обработчик ввода.
 CommandResult HelpCommand::Execute() {
     return CommandResult::Ok(facade_.Help());
 }
-

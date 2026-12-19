@@ -39,7 +39,6 @@ bool Contains(const std::string& text, const std::string& part) {
     return text.find(part) != std::string::npos;
 }
 
-// Подписчик, который считает события
 class CountingObserver : public OrderObserver {
 public:
     CountingObserver() : count_(0) {
@@ -55,7 +54,6 @@ private:
     int count_;
 };
 
-// Выполнить одну строку ввода и показать результат
 void Run(InputPipeline& pipeline, const std::string& line) {
     std::cout << "> " << line << "\n";
     CommandResult result = pipeline.Process(line);
@@ -64,11 +62,8 @@ void Run(InputPipeline& pipeline, const std::string& line) {
     }
 }
 
-}  // namespace
+}
 
-// ======================================================================
-// Работа №2: проверки
-// ======================================================================
 void RunLab2Checks() {
     g_checks = 0;
     g_failed = 0;
@@ -81,7 +76,6 @@ void RunLab2Checks() {
     Product* phone = catalog.FindById(1);
     Product* laptop = catalog.FindById(2);
 
-    // ---------- Стратегия: способы доставки ----------
     PrintSection("L2-1. Delivery strategies");
     CourierDelivery courier;
     PickupDelivery pickup;
@@ -108,7 +102,6 @@ void RunLab2Checks() {
     }
     Check(threw, "unavailable delivery is an error, not a zero cost");
 
-    // ---------- Прокси ----------
     PrintSection("L2-2. DeliveryProxy: availability, cache, log");
     MemorySink sink;
     DeliveryProxy proxy(courier, sink);
@@ -133,11 +126,10 @@ void RunLab2Checks() {
     Check(proxy.CacheSize() == 0 && proxy.Cost(light).Kopecks() == 20000,
           "replacing the strategy clears the cache and uses the new tariff");
 
-    // ---------- Акции ----------
     PrintSection("L2-3. Promotions (Strategy) and recalculation");
     Order order(1, "Ivan");
     order.AddItem(*phone, 2);
-    order.AddItem(*laptop, 1);                       // 2 x 500.00 + 900.00 = 1900.00 (в тыс.)
+    order.AddItem(*laptop, 1);
     order.SetDelivery(courier);
     Check(order.ItemsTotal().Kopecks() == 19000000, "items total is price x quantity per line");
     Check(order.ApplyPromotion(PercentDiscountPromotion(10)), "percent discount applied");
@@ -157,7 +149,6 @@ void RunLab2Checks() {
           "recalculation gives the same result: no double cashback or gift");
     Check(Price::FromKopecks(9999).Percent(15).Kopecks() == 1500, "explicit rounding: 15% of 99.99 is 15.00 (half up)");
 
-    // ---------- Наблюдатель и менеджер ----------
     PrintSection("L2-4. Observer, statuses and OrderManager");
     OrderManager manager(2);
     CountingObserver observer;
@@ -194,9 +185,6 @@ void RunLab2Checks() {
     std::cout << "\nLab 2 checks: " << (g_checks - g_failed) << " of " << g_checks << " passed\n";
 }
 
-// ======================================================================
-// Работа №3: сценарии через ввод -> цепочка -> команда -> фасад
-// ======================================================================
 void RunLab3Demo() {
     ShopFacade facade(20, 10);
     InputPipeline pipeline(facade);

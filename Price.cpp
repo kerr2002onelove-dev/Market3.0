@@ -52,6 +52,5 @@ Price Price::Percent(int percent) const {
     if (percent < 0 || percent > 100) {
         throw std::invalid_argument("Percent must be between 0 and 100");
     }
-    // +50 нужно, чтобы округлять половину копейки вверх
     return Price((kopecks_ * percent + 50) / 100);
 }

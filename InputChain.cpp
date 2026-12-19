@@ -2,12 +2,11 @@
 #include <climits>
 #include <stdexcept>
 
-// ======================= Разбор ввода =======================
 bool Tokenize(const std::string& line, std::vector<std::string>& tokens, std::string& error) {
     tokens.clear();
     std::string current;
     bool inQuotes = false;
-    bool hasToken = false;   // нужно, чтобы пустые кавычки "" тоже давали слово
+    bool hasToken = false;
 
     for (std::size_t i = 0; i < line.size(); ++i) {
         char c = line[i];
@@ -55,7 +54,7 @@ bool ParseInt(const std::string& text, int& value) {
         }
         result = result * 10 + (text[i] - '0');
         if (result > static_cast<long long>(INT_MAX) + 1) {
-            return false;   // слишком большое число
+            return false;
         }
     }
     if (negative) {
@@ -77,19 +76,17 @@ bool ParseRubles(const std::string& text, std::int64_t& kopecks) {
     std::size_t i = 0;
     std::size_t digits = 0;
 
-    // рубли
     while (i < text.size() && text[i] >= '0' && text[i] <= '9') {
         rubles = rubles * 10 + (text[i] - '0');
         ++digits;
         ++i;
         if (digits > 12) {
-            return false;   // слишком большая сумма
+            return false;
         }
     }
     if (digits == 0) {
         return false;
     }
-    // копейки (необязательно): точка и 1-2 цифры
     if (i < text.size()) {
         if (text[i] != '.') {
             return false;
@@ -105,7 +102,7 @@ bool ParseRubles(const std::string& text, std::int64_t& kopecks) {
             return false;
         }
         if (fractionDigits == 1) {
-            fraction *= 10;   // "1000.5" означает 50 копеек
+            fraction *= 10;
         }
     }
     kopecks = rubles * 100 + fraction;
@@ -130,7 +127,6 @@ bool ParseOrderLine(const std::string& text, OrderLineRequest& line) {
     return true;
 }
 
-// ======================= Вспомогательное для обработчиков =======================
 static bool Is(const std::vector<std::string>& tokens, const std::string& first, const std::string& second) {
     return tokens.size() >= 2 && tokens[0] == first && tokens[1] == second;
 }
@@ -152,7 +148,6 @@ static bool IsPromotionName(const std::string& name) {
     return name == "percent" || name == "cashback" || name == "gift" || name == "freedelivery";
 }
 
-// ======================= InputHandler (общая часть цепочки) =======================
 InputHandler::InputHandler(ShopFacade& facade) : facade_(facade), next_(nullptr) {
 }
 
@@ -168,7 +163,6 @@ CommandResult InputHandler::Handle(const std::vector<std::string>& tokens) {
         std::string error;
         std::unique_ptr<Command> command = BuildCommand(tokens, error);
         if (!command) {
-            // Команда известна, но аргументы неверны: торговая операция НЕ выполняется
             return CommandResult::Failure("Invalid arguments: " + error);
         }
         try {
@@ -183,7 +177,6 @@ CommandResult InputHandler::Handle(const std::vector<std::string>& tokens) {
     return CommandResult::Failure("Unknown command: '" + tokens[0] + "'. Type 'help' to see the commands.");
 }
 
-// ======================= Товарные команды =======================
 ProductCommandHandler::ProductCommandHandler(ShopFacade& facade) : InputHandler(facade) {
 }
 
@@ -195,7 +188,6 @@ bool ProductCommandHandler::Recognizes(const std::vector<std::string>& tokens) c
 std::unique_ptr<Command> ProductCommandHandler::BuildCommand(const std::vector<std::string>& tokens,
                                                              std::string& error) {
     if (Is(tokens, "add", "product")) {
-        // add product <Type> "<name>" <price> <quantity>
         std::string usage = "expected: add product <Type> \"<name>\" <price> <quantity>";
         if (tokens.size() != 6) {
             error = usage;
@@ -278,7 +270,6 @@ std::unique_ptr<Command> ProductCommandHandler::BuildCommand(const std::vector<s
         return std::unique_ptr<Command>(new TransferProductCommand(facade_, id, tokens[3], tokens[4]));
     }
 
-    // remove product <ID>
     if (tokens.size() != 3) {
         error = "expected: remove product <ID>";
         return nullptr;
@@ -291,7 +282,6 @@ std::unique_ptr<Command> ProductCommandHandler::BuildCommand(const std::vector<s
     return std::unique_ptr<Command>(new RemoveProductCommand(facade_, id));
 }
 
-// ======================= Заказные команды =======================
 OrderCommandHandler::OrderCommandHandler(ShopFacade& facade) : InputHandler(facade) {
 }
 
@@ -303,7 +293,6 @@ bool OrderCommandHandler::Recognizes(const std::vector<std::string>& tokens) con
 std::unique_ptr<Command> OrderCommandHandler::BuildCommand(const std::vector<std::string>& tokens,
                                                            std::string& error) {
     if (Is(tokens, "create", "order")) {
-        // create order "<client>" <ID>:<qty> ... <delivery>
         std::string usage = "expected: create order \"<client>\" <ID>:<quantity> [...] <courier|pickup|post>";
         if (tokens.size() < 5) {
             error = usage;
@@ -348,7 +337,6 @@ std::unique_ptr<Command> OrderCommandHandler::BuildCommand(const std::vector<std
         return std::unique_ptr<Command>(new ApplyPromoCommand(facade_, orderId, tokens[3]));
     }
 
-    // Остальные четыре команды: <две команды слова> <order ID>
     if (tokens.size() != 3) {
         error = "expected: " + tokens[0] + " " + tokens[1] + " <order ID>";
         return nullptr;
@@ -370,7 +358,6 @@ std::unique_ptr<Command> OrderCommandHandler::BuildCommand(const std::vector<std
     return std::unique_ptr<Command>(new CancelOrderCommand(facade_, orderId));
 }
 
-// ======================= Информационные команды =======================
 InfoCommandHandler::InfoCommandHandler(ShopFacade& facade) : InputHandler(facade) {
 }
 
@@ -400,7 +387,6 @@ std::unique_ptr<Command> InfoCommandHandler::BuildCommand(const std::vector<std:
         }
         return std::unique_ptr<Command>(new ShowOrderCommand(facade_, orderId));
     }
-    // show products / show orders / show stats: без аргументов
     if (tokens.size() != 2) {
         error = "expected: " + tokens[0] + " " + tokens[1] + " (no arguments)";
         return nullptr;
@@ -414,10 +400,8 @@ std::unique_ptr<Command> InfoCommandHandler::BuildCommand(const std::vector<std:
     return std::unique_ptr<Command>(new ShowStatsCommand(facade_));
 }
 
-// ======================= Конвейер =======================
 InputPipeline::InputPipeline(ShopFacade& facade)
     : products_(facade), orders_(facade), info_(facade) {
-    // Цепочка: товарные -> заказные -> информационные
     products_.SetNext(&orders_);
     orders_.SetNext(&info_);
 }
@@ -429,7 +413,7 @@ CommandResult InputPipeline::Process(const std::string& line) {
         return CommandResult::Failure("Invalid input: " + error);
     }
     if (tokens.empty()) {
-        return CommandResult::Ok("");   // пустая строка: ничего не делаем
+        return CommandResult::Ok("");
     }
     return products_.Handle(tokens);
 }

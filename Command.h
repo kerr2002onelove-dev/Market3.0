@@ -4,7 +4,6 @@
 #include <vector>
 #include "ShopFacade.h"
 
-// Результат выполнения команды: успех или неудача и текст для пользователя
 struct CommandResult {
     bool ok;
     std::string text;
@@ -13,8 +12,6 @@ struct CommandResult {
     static CommandResult Failure(const std::string& text);
 };
 
-// Команда (паттерн "Команда"): каждое действие пользователя - объект.
-// Параметры команды хранятся в её полях, получатель - фасад.
 class Command {
 public:
     virtual ~Command();
@@ -22,7 +19,6 @@ public:
     virtual CommandResult Execute() = 0;
 };
 
-// ---------- Товары ----------
 class AddProductCommand : public Command {
 public:
     AddProductCommand(ShopFacade& facade, const std::string& type, const std::string& name,
@@ -81,7 +77,6 @@ private:
     int id_;
 };
 
-// ---------- Заказы ----------
 class CreateOrderCommand : public Command {
 public:
     CreateOrderCommand(ShopFacade& facade, const std::string& customer,
@@ -146,7 +141,6 @@ private:
     int orderId_;
 };
 
-// ---------- Просмотр ----------
 class ShowProductsCommand : public Command {
 public:
     explicit ShowProductsCommand(ShopFacade& facade);

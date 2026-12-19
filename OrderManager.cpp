@@ -120,12 +120,10 @@ void OrderManager::OnOrderStatusChanged(const OrderEvent& event) {
         stats.paidTotal = stats.paidTotal.Plus(event.total);
         turnover_ = turnover_.Plus(event.total);
     }
-    // Возврат: оплаченный заказ отменили до отправки
     if (event.oldStatus == OrderStatus::Paid && event.newStatus == OrderStatus::Cancelled) {
         stats.paidTotal = stats.paidTotal.Minus(event.total);
         turnover_ = turnover_.Minus(event.total);
     }
-    // Заказ перестал быть активным (событие приходит один раз, при реальном переходе)
     if (!IsActiveStatus(event.newStatus)) {
         --activeOrders_;
         --stats.activeOrders;

@@ -3,7 +3,6 @@
 #include <utility>
 #include "Promotion.h"
 
-// ---------------- EventLog ----------------
 void EventLog::OnOrderStatusChanged(const OrderEvent& event) {
     lines_.push_back("order #" + std::to_string(event.orderId) + " (" + event.customer + "): "
                      + StatusName(event.oldStatus) + " -> " + StatusName(event.newStatus)
@@ -16,7 +15,6 @@ std::vector<std::string> EventLog::Take() {
     return result;
 }
 
-// ---------------- Создание ----------------
 ShopMediator::ShopMediator(std::size_t warehouseCapacity, int maxActiveOrders)
     : main_(warehouseCapacity),
       branch_(warehouseCapacity),
@@ -28,7 +26,6 @@ ShopMediator::ShopMediator(std::size_t warehouseCapacity, int maxActiveOrders)
       nextProductId_(1) {
 }
 
-// ---------------- Вспомогательные ----------------
 Product* ShopMediator::FindProductMutable(int id) {
     Product* product = main_.FindById(id);
     if (product != nullptr) {
@@ -78,7 +75,6 @@ const ProductFactory& ShopMediator::FactoryByType(const std::string& type) const
                                 + "' (use Smartphone, Laptop, TShirt, Jacket, Milk or Bread)");
 }
 
-// Масса единицы по умолчанию (в граммах) для каждого типа
 std::int64_t ShopMediator::DefaultWeightGrams(const std::string& type) const {
     if (type == "Smartphone") {
         return 180;
@@ -95,11 +91,10 @@ std::int64_t ShopMediator::DefaultWeightGrams(const std::string& type) const {
     if (type == "Milk") {
         return 1000;
     }
-    return 400;   // Bread
+    return 400;
 }
 
 int ShopMediator::NextFreeProductId() {
-    // ID уникальны сразу на обоих складах
     while (main_.FindById(nextProductId_) != nullptr || branch_.FindById(nextProductId_) != nullptr) {
         ++nextProductId_;
     }
@@ -127,18 +122,17 @@ Order& ShopMediator::GetOrder(int id) {
     return *order;
 }
 
-// ---------------- Товары ----------------
 int ShopMediator::AddProduct(const std::string& type, const std::string& name,
                              std::int64_t priceKopecks, int quantity) {
     const ProductFactory& factory = FactoryByType(type);
     ProductSpec spec;
     spec.id = NextFreeProductId();
     spec.name = name;
-    spec.price = Price::FromKopecks(priceKopecks);   // проверки значений: исключения до изменений
+    spec.price = Price::FromKopecks(priceKopecks);
     spec.quantity = Quantity(quantity);
     spec.weight = Weight(DefaultWeightGrams(type));
 
-    main_.AddProduct(factory.Create(spec));          // при переполнении бросает исключение
+    main_.AddProduct(factory.Create(spec));
     ++nextProductId_;
     return spec.id;
 }
@@ -149,7 +143,6 @@ void ShopMediator::ChangePrice(int id, std::int64_t priceKopecks) {
         throw std::out_of_range("Product " + std::to_string(id) + " not found");
     }
     Price newPrice = Price::FromKopecks(priceKopecks);
-    // Каталог меняется, а уже созданные заказы хранят свои снимки цен и не меняются
     product->SetPrice(newPrice);
 }
 
@@ -158,7 +151,7 @@ void ShopMediator::ChangeQuantity(int id, int delta) {
     if (product == nullptr) {
         throw std::out_of_range("Product " + std::to_string(id) + " not found");
     }
-    product->ChangeQuantity(delta);   // не даёт уйти ниже нуля и ниже резерва
+    product->ChangeQuantity(delta);
 }
 
 void ShopMediator::TransferProduct(int id, const std::string& fromWarehouse, const std::string& toWarehouse) {
@@ -198,7 +191,6 @@ void ShopMediator::RemoveProduct(int id) {
     holder->RemoveById(id);
 }
 
-// ---------------- Заказы ----------------
 int ShopMediator::CreateOrder(const std::string& customer, const std::vector<OrderLineRequest>& lines,
                               const std::string& deliveryName) {
     if (customer.empty()) {
@@ -209,8 +201,6 @@ int ShopMediator::CreateOrder(const std::string& customer, const std::vector<Ord
     }
     Delivery& delivery = DeliveryByName(deliveryName);
 
-    // ШАГ 1. Проверяем ВСЕ строки, ничего не меняя.
-    // Если один и тот же товар указан в нескольких строках, количества суммируются.
     std::int64_t totalWeight = 0;
     for (std::size_t i = 0; i < lines.size(); ++i) {
         const OrderLineRequest& line = lines[i];
@@ -242,7 +232,6 @@ int ShopMediator::CreateOrder(const std::string& customer, const std::vector<Ord
                                  + std::to_string(totalWeight) + " g)");
     }
 
-    // ШАГ 2. Создаём заказ (может отказать из-за лимита активных заказов, пока ничего не зарезервировано)
     Order& order = orders_.CreateOrder(customer);
     order.Subscribe(events_);
     for (std::size_t i = 0; i < lines.size(); ++i) {
@@ -250,7 +239,6 @@ int ShopMediator::CreateOrder(const std::string& customer, const std::vector<Ord
     }
     order.SetDelivery(delivery);
 
-    // ШАГ 3. Резервируем (все проверки уже пройдены, ошибок здесь быть не должно)
     std::vector<OrderItem> items = order.Items();
     for (std::size_t i = 0; i < items.size(); ++i) {
         FindProductMutable(items[i].ProductId())->Reserve(items[i].Quantity());
@@ -261,7 +249,7 @@ int ShopMediator::CreateOrder(const std::string& customer, const std::vector<Ord
 bool ShopMediator::PayOrder(int id) {
     Order& order = GetOrder(id);
     if (order.Status() != OrderStatus::Pending && order.WasPaid()) {
-        return false;   // уже оплачен: второй платёж и второй учёт оборота не создаются
+        return false;
     }
     return order.Pay();
 }
@@ -269,14 +257,13 @@ bool ShopMediator::PayOrder(int id) {
 bool ShopMediator::ShipOrder(int id) {
     Order& order = GetOrder(id);
     if (order.Status() == OrderStatus::Shipped || order.Status() == OrderStatus::Delivered) {
-        return false;   // уже отправлен
+        return false;
     }
     if (order.Status() != OrderStatus::Paid) {
         throw std::runtime_error("Order #" + std::to_string(id) + " must be paid before shipping (now "
                                  + StatusName(order.Status()) + ")");
     }
 
-    // ШАГ 1. Проверки без изменений: доставка (через прокси) и остатки
     DeliveryRequest request;
     request.weightGrams = order.TotalWeightGrams();
     Delivery& delivery = DeliveryByName(order.DeliveryName());
@@ -291,12 +278,11 @@ bool ShopMediator::ShipOrder(int id) {
         }
     }
 
-    // ШАГ 2. Меняем статус, затем списываем остаток и снимаем резерв
     order.Ship();
     for (std::size_t i = 0; i < items.size(); ++i) {
         Product* product = FindProductMutable(items[i].ProductId());
-        product->Release(items[i].Quantity());           // сначала снимаем резерв,
-        product->ChangeQuantity(-items[i].Quantity());   // потом уменьшаем остаток
+        product->Release(items[i].Quantity());
+        product->ChangeQuantity(-items[i].Quantity());
     }
     return true;
 }
@@ -306,15 +292,15 @@ bool ShopMediator::DeliverOrder(int id) {
     if (order.Status() == OrderStatus::Delivered) {
         return false;
     }
-    return order.Deliver();   // из любого статуса, кроме Shipped, бросит исключение
+    return order.Deliver();
 }
 
 bool ShopMediator::CancelOrder(int id) {
     Order& order = GetOrder(id);
     if (order.Status() == OrderStatus::Cancelled) {
-        return false;   // повторная отмена: резерв второй раз не возвращаем
+        return false;
     }
-    order.Cancel();     // для Shipped и Delivered бросает исключение, ничего не меняя
+    order.Cancel();
     std::vector<OrderItem> items = order.Items();
     for (std::size_t i = 0; i < items.size(); ++i) {
         Product* product = FindProductMutable(items[i].ProductId());
@@ -343,7 +329,6 @@ bool ShopMediator::ApplyPromotion(int id, const std::string& promotionName) {
                                 + "' (use percent, cashback, gift or freedelivery)");
 }
 
-// ---------------- Просмотр ----------------
 const Warehouse& ShopMediator::MainWarehouse() const {
     return main_;
 }

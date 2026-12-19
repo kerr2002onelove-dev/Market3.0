@@ -9,7 +9,6 @@ Warehouse::Warehouse(std::size_t maxItems) : maxItems_(maxItems) {
     }
 }
 
-// Глубокое копирование: для каждого товара вызываем Clone()
 Warehouse::Warehouse(const Warehouse& other) : maxItems_(other.maxItems_) {
     for (std::size_t i = 0; i < other.items_.size(); ++i) {
         items_.push_back(other.items_[i]->Clone());
@@ -18,8 +17,6 @@ Warehouse::Warehouse(const Warehouse& other) : maxItems_(other.maxItems_) {
 
 Warehouse& Warehouse::operator=(const Warehouse& other) {
     if (this != &other) {
-        // Сначала делаем полную копию во временный склад.
-        // Если при копировании что-то пойдёт не так, наш склад останется прежним.
         Warehouse temp(other);
         std::swap(items_, temp.items_);
         std::swap(maxItems_, temp.maxItems_);
@@ -29,7 +26,7 @@ Warehouse& Warehouse::operator=(const Warehouse& other) {
 
 Warehouse::Warehouse(Warehouse&& other) noexcept
     : items_(std::move(other.items_)), maxItems_(other.maxItems_) {
-    other.items_.clear();   // старый склад гарантированно пустой
+    other.items_.clear();
 }
 
 Warehouse& Warehouse::operator=(Warehouse&& other) noexcept {
@@ -123,17 +120,15 @@ WarehouseIterator Warehouse::end() const {
 
 bool Warehouse::TransferProduct(Warehouse& from, Warehouse& to, int id) {
     if (&from == &to) {
-        return false;                       // перенос в тот же склад не имеет смысла
+        return false;
     }
     std::size_t index = from.IndexOf(id);
     if (index == from.items_.size()) {
-        return false;                       // на исходном складе такого товара нет
+        return false;
     }
     if (!to.CanAdd(id)) {
-        return false;                       // нет места или такой ID уже есть
+        return false;
     }
-    // Все проверки пройдены, теперь вынимаем товар и кладём на другой склад.
-    // AddProduct уже не должен выбросить исключение, потому что CanAdd вернул true.
     std::unique_ptr<Product> product = std::move(from.items_[index]);
     from.items_.erase(from.items_.begin() + static_cast<std::ptrdiff_t>(index));
     to.AddProduct(std::move(product));

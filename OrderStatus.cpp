@@ -26,7 +26,7 @@ bool IsTransitionAllowed(OrderStatus from, OrderStatus to) {
     if (from == OrderStatus::Shipped) {
         return to == OrderStatus::Delivered;
     }
-    return false;   // Delivered и Cancelled - конечные состояния
+    return false;
 }
 
 bool IsActiveStatus(OrderStatus status) {

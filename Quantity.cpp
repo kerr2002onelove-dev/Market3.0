@@ -13,8 +13,6 @@ int Quantity::Value() const {
 }
 
 void Quantity::Change(int delta) {
-    // Сначала считаем новое значение отдельно и проверяем его,
-    // и только потом записываем в поле.
     long long newValue = static_cast<long long>(value_) + delta;
     if (newValue < 0) {
         throw std::invalid_argument("Not enough items: quantity would become negative");

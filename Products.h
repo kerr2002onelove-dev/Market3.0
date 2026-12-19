@@ -1,10 +1,6 @@
 ﻿#pragma once
 #include "Product.h"
 
-// Шесть конкретных товаров: по два на каждую категорию.
-// У каждого класса одинаковый набор параметров конструктора.
-
-// ---------- Электроника ----------
 class Smartphone : public Product {
 public:
     Smartphone(int id, const std::string& name, const Price& price,
@@ -21,7 +17,6 @@ public:
     std::string TypeName() const override;
 };
 
-// ---------- Одежда ----------
 class TShirt : public Product {
 public:
     TShirt(int id, const std::string& name, const Price& price,
@@ -38,7 +33,6 @@ public:
     std::string TypeName() const override;
 };
 
-// ---------- Продукты ----------
 class Milk : public Product {
 public:
     Milk(int id, const std::string& name, const Price& price,

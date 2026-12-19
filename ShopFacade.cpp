@@ -18,7 +18,6 @@ std::string ShopFacade::WithExtras(const std::string& text) {
     return result;
 }
 
-// ---------------- Товары ----------------
 std::string ShopFacade::AddProduct(const std::string& type, const std::string& name,
                                    std::int64_t priceKopecks, int quantity) {
     int id = mediator_.AddProduct(type, name, priceKopecks, quantity);
@@ -53,10 +52,9 @@ std::string ShopFacade::RemoveProduct(int id) {
     return "Product " + std::to_string(id) + " removed";
 }
 
-// ---------------- Заказы ----------------
 std::string ShopFacade::CreateOrder(const std::string& customer, const std::vector<OrderLineRequest>& lines,
                                     const std::string& delivery) {
-    mediator_.TakeDeliveryLog();   // выбрасываем старые строки журнала, чтобы показать только эту операцию
+    mediator_.TakeDeliveryLog();
     try {
         int id = mediator_.CreateOrder(customer, lines, delivery);
         const Order* order = mediator_.FindOrder(id);
@@ -65,7 +63,6 @@ std::string ShopFacade::CreateOrder(const std::string& customer, const std::vect
                           + order->Calculate().ToPay().ToString()
                           + ". Payment and shipping are separate commands.");
     } catch (const std::exception& e) {
-        // Прокси мог записать отказ в журнал: показываем его вместе с ошибкой
         throw std::runtime_error(WithExtras(e.what()));
     }
 }
@@ -119,7 +116,6 @@ std::string ShopFacade::ApplyPromo(int orderId, const std::string& promotion) {
            + mediator_.FindOrder(orderId)->Calculate().ToPay().ToString();
 }
 
-// ---------------- Просмотр ----------------
 std::string ShopFacade::DescribeWarehouse(const std::string& title, const Warehouse& warehouse) const {
     std::string text = title + " (" + std::to_string(warehouse.Size()) + " of "
                        + std::to_string(warehouse.MaxItems()) + " positions):\n";
@@ -154,7 +150,7 @@ std::string ShopFacade::ShowOrders() {
         if (order.WasPaid()) {
             amount = "paid " + order.PaidAmount().ToString();
             if (order.Status() == OrderStatus::Cancelled) {
-                amount += " (refunded)";   // оплаченный заказ отменили до отправки
+                amount += " (refunded)";
             }
         }
         text += "  #" + std::to_string(order.Id()) + " | " + order.Customer() + " | " + StatusName(order.Status())

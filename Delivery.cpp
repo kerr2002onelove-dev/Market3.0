@@ -4,8 +4,7 @@
 Delivery::~Delivery() {
 }
 
-// ---------- Курьер ----------
-static const std::int64_t kCourierMaxGrams = 20000;   // 20 кг
+static const std::int64_t kCourierMaxGrams = 20000;
 
 std::string CourierDelivery::Name() const {
     return "courier";
@@ -30,13 +29,12 @@ int CourierDelivery::MaxDays() const {
     return 2;
 }
 
-// ---------- Самовывоз ----------
 std::string PickupDelivery::Name() const {
     return "pickup";
 }
 
 bool PickupDelivery::IsAvailable(const DeliveryRequest& request) const {
-    (void)request;   // масса не ограничена
+    (void)request;
     return true;
 }
 
@@ -55,8 +53,7 @@ int PickupDelivery::MaxDays() const {
     return 3;
 }
 
-// ---------- Почта ----------
-static const std::int64_t kPostMaxGrams = 10000;   // 10 кг
+static const std::int64_t kPostMaxGrams = 10000;
 
 std::string PostDelivery::Name() const {
     return "post";
